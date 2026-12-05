@@ -7,8 +7,8 @@ import {resolveDefaultFileSource} from '@controleonline/ui-common/src/react/util
 export const DefaultFileCacheContext = createContext(null);
 
 const resolveCompanyFromStore = peopleGetters => {
-  if (peopleGetters?.mainCompany?.id) {
-    return peopleGetters.mainCompany;
+  if (peopleGetters?.defaultCompany?.id) {
+    return peopleGetters.defaultCompany;
   }
 
   if (peopleGetters?.currentCompany?.id) {
