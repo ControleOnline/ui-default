@@ -5,6 +5,7 @@ import { useStore } from '@store';
 import { useMessage } from '@controleonline/ui-common/src/react/components/MessageService';
 import { normalizeText } from '../inputs/defaultInputUtils';
 import styles from './DefaultTable.styles';
+import compactStyles from './DefaultTableCompact.styles';
 import useDefaultTableTheme from './useDefaultTableTheme';
 
 const isObject = value =>
@@ -159,7 +160,7 @@ const DefaultDebug = ({
         onPress={() => setIsOpen(true)}
       >
         <Icon name="code" size={16} color={iconColor} />
-        {themeColors.compact ? <Text style={{fontSize: 14, color: buttonTextColor}}>Diagnóstico da consulta</Text> : null}
+        {themeColors.compact ? <Text style={[compactStyles.menuLabel, {color: buttonTextColor}]}>Diagnóstico da consulta</Text> : null}
       </TouchableOpacity>
 
       {isOpen ? (

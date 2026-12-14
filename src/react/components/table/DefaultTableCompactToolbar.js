@@ -12,7 +12,7 @@ import DefaultColumnMenu from './DefaultColumnMenu';
 import DefaultDebug from './DefaultDebug';
 import DefaultToolbarAction from './DefaultToolbarAction';
 import useDefaultTableTheme from './useDefaultTableTheme';
-import {getCompactColumnLabel, getCompactFilterLabel, isActiveTableFilter} from './DefaultTableCompact.helpers';
+import {getCompactColumnLabel, getCompactFilterLabel, getCompactSortLabel, isActiveTableFilter, resolveCompactMenuActions} from './DefaultTableCompact.helpers';
 import s from './DefaultTableCompact.styles';
 
 export default function DefaultTableCompactToolbar({storeName, actions = [], showControls = true}) {
@@ -65,6 +65,7 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
   const columnButton = () => button('Colunas', 'columns', () => setModal('columns'));
   const addButton = () => button(buttonLabel, 'plus', configs.onAdd, false, true);
   const sortColumn = columns.find(column => getSortField(column) === configs.resolvedSort?.field);
+  const menuActions = resolveCompactMenuActions(actions, {addLabel: configs.addLabel, importLabel: global.t?.t?.('defaultTable', 'button', 'import') || 'Importar', hasToolbarAdd: Boolean(canAdd)});
   const labelFor = column => getCompactColumnLabel(column, formatStoreColumnLabel({columns, fieldName: getColumnKey(column), fallbackLabel: column?.label || getColumnKey(column), storeName}));
   return (
     <View style={[s.toolbar, {backgroundColor: toolbarColors.backgroundColor, borderBottomColor: toolbarColors.borderColor}]}>
@@ -101,16 +102,16 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
           accessibilityLabel={`Ordenar por ${labelFor(column)}`} style={[s.option, {borderBottomWidth: 1, borderBottomColor: c.defaultFilter_tableRowBorder}]}
           onPress={() => {configs.requestSort?.(column); setModal('');}}>
           <Text style={{color: text, fontSize: 14}}>{labelFor(column)}</Text><Text style={{color: muted}}>{getSortField(column) === configs.resolvedSort?.field ? configs.resolvedSort.direction === 'asc' ? '↑' : '↓' : '↕'}</Text>
-        </TouchableOpacity>) : <View style={{gap: 8}}>{showControls ? <DefaultToolbarAction action={{label: `Ordenar: ${sortColumn ? labelFor(sortColumn) : 'Ordenar'} ${configs.resolvedSort?.direction === 'asc' ? '↑' : '↓'}`, accessibilityLabel: 'Escolher ordenação', icon: 'arrow-down', onPress: () => setModal('sort'), color: secondaryButton.textColor,
-          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} /> : null}{collapsed ? ['filters', 'table', 'cards'].map(key => <DefaultToolbarAction key={key} action={{
+        </TouchableOpacity>) : <View style={{gap: 8}}>{showControls ? <DefaultToolbarAction action={{label: getCompactSortLabel(sortColumn ? labelFor(sortColumn) : '', configs.resolvedSort?.direction), accessibilityLabel: 'Escolher ordenação', icon: 'arrow-down', onPress: () => setModal('sort'), color: secondaryButton.textColor,
+          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} /> : null}{collapsed ? ['filters', 'table', 'cards'].map(key => <DefaultToolbarAction key={key} action={{
             label: key === 'filters' ? 'Filtros' : key === 'table' ? 'Tabela' : 'Cards', icon: key === 'filters' ? 'sliders' : key === 'table' ? 'list' : 'grid', color: key === mode ? pressedButton.iconColor : secondaryButton.iconColor,
             onPress: () => {if (key === 'filters') setModal('filters'); else {setMode(key); setModal('');}},
-            style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: key === mode ? pressedButton.backgroundColor : secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} />) : null}
+            style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: key === mode ? pressedButton.backgroundColor : secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} />) : null}
           {collapsed ? <DefaultToolbarAction action={{label: 'Colunas visíveis', icon: 'columns', onPress: () => setModal('columns'), color: secondaryButton.textColor,
-          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} /> : null}
-          {actions.filter(action => !action.hidden).map(action => <DefaultToolbarAction key={action.key || action.icon}
-            action={{...action, label: action.label || action.accessibilityLabel, color: secondaryButton.textColor,
-              style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14, fontWeight: '400'},
+          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} /> : null}
+          {menuActions.map(action => <DefaultToolbarAction key={action.key || action.icon}
+            action={{...action, color: secondaryButton.textColor,
+              style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel,
               onPress: () => {setModal(''); action.onPress?.();}}} />)}
           <DefaultDebug storeName={storeName} />
         </View>}
