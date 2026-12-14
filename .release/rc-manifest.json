@@ -1,17 +1,20 @@
 {
-  "version": "1.0.291",
+  "version": "1.0.302",
   "rc": 1,
-  "branch": "rc/1.0.291-rc.1",
-  "baseMaster": "17ae683bd49985ddc8f7aaa0dc828cd6b126cf90",
+  "branch": "rc/1.0.302-rc.1",
+  "baseMaster": "480c12bbbc10e67a7e6c821e4df160ee9677e300",
+  "baseTag": "v1.0.301",
   "tasks": [
-    776
+    1761
   ],
+  "taskRepository": "ControleOnline/app-community",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-default": "9b7ddf330d7567a1d5fc9d56f193ff1c62c09ef6"
+    "ControleOnline/ui-default": "786660dd16a245b644fd7eed68ab7fc4e6b61b2e"
   },
-  "validation": {
-    "scope": "Temas: prefixa tokens de defaultTable_ e defaultFilter_ (blocos 1 e 2 da CON-776). Tokens ja criados no tema 12 (staging).",
-    "checks": "Renomeacao mecanica; testes nao executados localmente (sem node no ui-default). Validacao visual em staging."
+  "sources": {
+    "versão de produção v1.0.300": "e9c946bf6cc316686696dffc2cd21845af8287ea",
+    "staging": "524ab1a6c66df4f91a6b4000b079beb8677c4e6b",
+    "dev": "4bb0be74c3e4de4aa4237a35a0c05998a706bd13"
   }
 }
