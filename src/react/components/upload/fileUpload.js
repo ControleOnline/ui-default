@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import {env as APP_ENV} from '@env';
+import {resolveAppDomain} from '@controleonline/ui-common/src/utils/appDomain';
+import {readStoredSessionToken} from '@controleonline/ui-common/src/utils/storedSessionToken';
 
 const extractId = value => {
   if (!value && value !== 0) return null;
@@ -14,13 +16,14 @@ const extractId = value => {
 };
 
 export const uploadFileToApi = async ({file, context = 'products', peopleId, entityId}) => {
-  const session = JSON.parse(localStorage.getItem('session') || '{}');
-  const token = session?.api_key || session?.token;
-  if (!token) throw new Error('Sessao invalida para upload.');
+  // Same session source as ui-common api (the host app may bridge it to a scoped session).
+  const token = readStoredSessionToken();
+  if (!token) throw new Error('Sessão inválida para upload.');
 
   const apiEntryPoint = String(APP_ENV?.API_ENTRYPOINT || '').replace(/\/$/, '');
-  const host = APP_ENV?.DOMAIN || (typeof location !== 'undefined' ? location.host : '');
-  if (!apiEntryPoint) throw new Error('API_ENTRYPOINT nao configurado.');
+  // Browser: the runtime host picks the tenant (custom domains); native: configured DOMAIN.
+  const host = resolveAppDomain(APP_ENV?.DOMAIN);
+  if (!apiEntryPoint) throw new Error('API_ENTRYPOINT não configurado.');
 
   const formData = new FormData();
 
