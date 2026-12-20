@@ -24,5 +24,7 @@ export default StyleSheet.create({
   page: {minWidth: 28, minHeight: 28, paddingHorizontal: 4, borderWidth: 1, borderRadius: 6, justifyContent: 'center', alignItems: 'center'},
   disabled: {opacity: 0.45},
   cardItem: {flexDirection: 'column', alignItems: 'stretch', borderWidth: 1, borderRadius: 12, overflow: 'hidden', margin: 0},
+  // Shared label style for every "Mais opções" entry so weights match (app-community#1396).
+  menuLabel: {fontSize: 14, fontWeight: '600'},
   cardActions: {alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'flex-end', borderTopWidth: 1, paddingHorizontal: 12, paddingVertical: 8},
 });

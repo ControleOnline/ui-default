@@ -73,3 +73,32 @@ it('keeps the full toolbar from 1000px up', () => {
   const labels = labelsAt(1000);
   ['Filtros', 'Tabela', 'Cards', 'Colunas', 'Mais opções'].forEach(l => expect(labels).toContain(l));
 });
+const renderWith = (configs, actions) => {
+  Object.assign(mockStore.getters.configs, configs);
+  renderer.act(() => tree.update(React.createElement(Toolbar, {storeName: 'orders', actions})));
+  return tree.root.findAll(n => n.props.action && n.type !== 'Button').map(n => n.props.action);
+};
+const unlabeled = [{key: 'import', icon: 'upload', onPress: jest.fn()}, {key: 'add', icon: 'plus', onPress: jest.fn()}];
+it('gives every "Mais opções" entry a text label and drops the add duplicated by the toolbar (#1396)', () => {
+  const menu = renderWith({add: true, addLabel: 'Nova empresa'}, unlabeled);
+  expect(menu.every(action => String(action.label || '').trim())).toBe(true);
+  expect(menu.map(action => action.label)).toContain('Importar');
+  expect(menu.some(action => action.icon === 'plus')).toBe(false);
+  expect(tree.root.findAllByType('Button').some(b => b.props.accessibilityLabel === 'Nova empresa')).toBe(true);
+});
+it('labels the add entry when the toolbar has no add button (#1396)', () => {
+  const menu = renderWith({add: false, addLabel: 'Nova empresa'}, unlabeled);
+  expect(menu.find(action => action.icon === 'plus')?.label).toBe('Nova empresa');
+});
+it('drops menu entries that still have no text (#1396)', () => {
+  const menu = renderWith({}, [{key: 'mystery', icon: 'star'}]);
+  expect(menu.some(action => action.icon === 'star')).toBe(false);
+});
+it('reads only "Ordenar" without a chosen sort column and uses one label weight (#1396)', () => {
+  const menu = renderWith({resolvedSort: null}, []);
+  const sort = menu.find(action => action.accessibilityLabel === 'Escolher ordenação');
+  expect(sort.label).toBe('Ordenar');
+  expect(new Set(menu.map(action => JSON.stringify(action.labelStyle))).size).toBe(1);
+  const sorted = renderWith({resolvedSort: {field: 'id', direction: 'asc'}}, []).find(action => action.accessibilityLabel === 'Escolher ordenação');
+  expect(sorted.label).toBe('Ordenar: id ↑');
+});
