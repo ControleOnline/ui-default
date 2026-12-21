@@ -1,17 +1,15 @@
 {
-  "version": "1.0.298",
+  "version": "1.0.304",
   "rc": 1,
-  "branch": "rc/1.0.298-rc.1",
-  "baseMaster": "65808ff79f677ae5287bfdf7c222ca3794388eda",
+  "branch": "rc/1.0.304-rc.1",
+  "baseMaster": "20866e82cc272cf5dc714d672e1fb215d631d47b",
+  "baseTag": "v1.0.303",
   "tasks": [
-    780
+    92
   ],
+  "taskRepository": "ControleOnline/ui-default",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-default": "df80bfda75074a6387bff803cebd838412944de4"
-  },
-  "validation": {
-    "scope": "DefaultTable: ordenar coluna ao clicar no header sem onSortChange (CON-780).",
-    "checks": "Teste novo em DefaultTable.group2.test.js; suite table 74/74 local. Renumerada de 1.0.296 (tag/npm ja ocupados por dev); conteudo funcional identico ao homologado."
+    "ControleOnline/ui-default": "55d78d8db6febc563c33a2a504a4843dbeb455e7"
   }
 }
