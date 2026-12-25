@@ -5,7 +5,9 @@
   "description": "ControleOnline Default Quasar UI Component",
   "license": "MIT",
   "main": "src/react/index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "node --test src/tests/react/components/defaultTableLabels.test.mjs"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/ControleOnline/ui-default"

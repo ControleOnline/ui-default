@@ -1,0 +1,21 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - master
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      # Tests are dependency-free node:test files; skip npm install so the
+      # job does not resolve the full ui-common/React Native dependency tree.
+      - run: npm test
