@@ -26,6 +26,7 @@ import styles from './DefaultTable.styles';
 import {getCompactColumnLabel} from './DefaultTableCompact.helpers';
 import useDefaultTableRowInteraction from './useDefaultTableRowInteraction';
 import useDefaultTableTheme from './useDefaultTableTheme';
+import {resolveDefaultTableLabel} from './defaultTableLabels';
 
 
 // Compact row height (app-community#1444): 40px, ID badge uses the shared 32px control height.
@@ -59,8 +60,8 @@ const DefaultTableRows = ({ storeName }) => {
   const resolvedFilters = store?.getters?.filters || {};
   const isLoading = Boolean(store?.getters?.isLoadingList || store?.getters?.isLoading);
   const emptyStateLabel = isLoading
-    ? global.t?.t(storeName, 'label', 'loading')
-    : global.t?.t(storeName, 'label', 'empty');
+    ? resolveDefaultTableLabel(storeName, 'loading')
+    : resolveDefaultTableLabel(storeName, 'empty');
   const tableBorderColor = tableBorderColors.rowBorderColor;
   const tableHeaderBorderColor = tableBorderColors.headerBorderColor || tableBorderColor;
   const tableEvenColor = themeTokens.defaultTable_tableRowEvenBackground || themeTokens['bg-even-light'];
