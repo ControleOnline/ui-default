@@ -5,6 +5,7 @@ import {useStore} from '@store';
 import useDefaultTableTheme from './useDefaultTableTheme';
 import {getVisiblePageNumbers} from './DefaultTableCompact.helpers';
 import s from './DefaultTableCompact.styles';
+import {resolveDefaultTableLabel} from './defaultTableLabels';
 
 /**
  * Desktop/tablet only. Mobile keeps infinite scroll (no page buttons).
@@ -21,6 +22,9 @@ export default function DefaultTablePaginationBar({storeName, embedded = false})
   const total = Number(store.getters.totalItems || 0);
   const pages = Math.max(1, Math.ceil(total / size));
   const busy = Boolean(configs.paginationLoading);
+  // Empty list: no page buttons and no "0–0 de 0"; the footer keeps "0 itens"
+  // and the table body shows the empty message (Design/UX, ui-common#310).
+  if (!total && !busy) return null;
   const text = c.defaultTable_tableFooterText;
   const background = c.defaultTable_tableFooterBackground;
   const border = c.defaultTable_tableFooterBorder;
@@ -43,11 +47,11 @@ export default function DefaultTablePaginationBar({storeName, embedded = false})
       {icon ? <Icon name={icon} size={13} color={c.defaultTable_buttonIconSecondary} /> : <Text style={[s.small, {color: page === value ? c.defaultTable_buttonPressedText : c.defaultTable_buttonTextSecondary, fontSize: 11}]}>{value}</Text>}
     </TouchableOpacity>
   );
-  const t = global.t?.t;
-  const pageWord = t?.(storeName, 'label', 'page') || t?.('configs', 'label', 'page') || 'Página';
-  const ofWord = t?.(storeName, 'label', 'of') || t?.('configs', 'label', 'of') || 'de';
-  const rangeLabel =
-    configs.showTotalItemsInFooter === false
+  const pageWord = resolveDefaultTableLabel(storeName, 'page');
+  const ofWord = resolveDefaultTableLabel(storeName, 'of');
+  const rangeLabel = busy
+    ? resolveDefaultTableLabel(storeName, 'loading')
+    : configs.showTotalItemsInFooter === false
       ? `${pageWord} ${page}`
       : `${total ? (page - 1) * size + 1 : 0}–${Math.min(page * size, total)} ${ofWord} ${total}`;
   const body = (

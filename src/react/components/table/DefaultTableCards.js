@@ -19,6 +19,7 @@ import styles from './DefaultTable.styles';
 import compactStyles from './DefaultTableCompact.styles';
 import useDefaultTableRowInteraction from './useDefaultTableRowInteraction';
 import useDefaultTableTheme from './useDefaultTableTheme';
+import { resolveDefaultTableLabel } from './defaultTableLabels';
 
 // Vertical cards must keep their intrinsic height; zero basis is only for grid rows.
 const intrinsicHeight = {flexBasis: 'auto', flexGrow: 0, flexShrink: 0};
@@ -72,8 +73,8 @@ const DefaultTableCards = ({ storeName }) => {
   } = cardListProps;
   const isLoading = Boolean(store?.getters?.isLoadingList || store?.getters?.isLoading);
   const emptyStateLabel = isLoading
-    ? global.t?.t(storeName, 'label', 'loading')
-    : global.t?.t(storeName, 'label', 'empty');
+    ? resolveDefaultTableLabel(storeName, 'loading')
+    : resolveDefaultTableLabel(storeName, 'empty');
   const tableBorderColor = palette.defaultTable_cardBorder;
   const tableMutedColor = palette.defaultTable_textSecondary;
   const tableSurfaceColor = palette.defaultTable_cardBackground;

@@ -12,6 +12,7 @@ import {
 import DefaultToolbarAction from './DefaultToolbarAction';
 import styles from './DefaultTable.styles';
 import useDefaultTableTheme from './useDefaultTableTheme';
+import { formatDefaultTableItemsCount } from './defaultTableLabels';
 
 const translateConfigKey = key => {
   if (!Array.isArray(key) || key.length < 3) {
@@ -141,7 +142,7 @@ const DefaultTableToolbar = ({
     !shouldRenderFooterTotalItems;
   const resolvedTotalItemsText =
     shouldRenderTotalItems
-      ? `${totalItemsNumber} ${global.t?.t(storeName, 'label', 'items')}`
+      ? formatDefaultTableItemsCount(storeName, totalItemsNumber)
       : '';
   const renderToolbarActions = () =>
     resolvedToolbarActions.length > 0 ? (
