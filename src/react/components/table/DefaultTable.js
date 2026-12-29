@@ -17,6 +17,7 @@ import {
 import useDefaultTableTheme from './useDefaultTableTheme';
 import DefaultTableView from './DefaultTableView';
 import useDefaultTableCreateForm from './useDefaultTableCreateForm';
+import {mergeDrilldownFilters, readDashboardDrilldown, resolveDashboardShortcut} from './dashboardShortcut';
 import {
   assignGetterValue, publishStoreValue,
   useDefaultTableStoreSync,
@@ -35,6 +36,7 @@ const DefaultTable = ({
   compactBreakpoint = DEFAULT_COMPACT_BREAKPOINT,
   cardListProps = {},
   columns = [],
+  dashboard = null,
   presentationColumns = null,
   data = undefined,
   defaultColor = '',
@@ -142,6 +144,15 @@ const DefaultTable = ({
     ...(store?.getters?.configs || {}),
   };
   const storeSelectable = storeDeclaredConfigs.selectable === true;
+  // ui-default#99: "Painel" button, declared like configs.import (prop wins).
+  const dashboardShortcutKey = stableSerialize([dashboard, storeDeclaredConfigs.dashboard]);
+  const dashboardShortcut = useMemo(
+    () => resolveDashboardShortcut(dashboard, storeDeclaredConfigs.dashboard),
+    [dashboardShortcutKey],
+  );
+  // Filters sent by a dashboard card (route param dashboardFilters) for this visit.
+  const dashboardDrilldownKey = stableSerialize(readDashboardDrilldown(route?.params));
+  const dashboardDrilldown = useMemo(() => readDashboardDrilldown(route?.params), [route?.key, dashboardDrilldownKey]);
   const isCompactView = width > 0 && width <= compactBreakpoint;
   // Mobile: no page buttons — infinite scroll only (desktop keeps pages mode when requested).
   const resolvedPaginationMode =
@@ -248,6 +259,8 @@ const DefaultTable = ({
       addLabel: resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      dashboardDrilldown,
+      dashboardShortcut,
       debugFallbackParameters,
       defaultColor,
       effectiveViewMode, viewMode,
@@ -319,6 +332,8 @@ const DefaultTable = ({
       resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      dashboardDrilldown,
+      dashboardShortcut,
       debugFallbackParameters,
       defaultColor,
       effectiveViewMode, viewMode,
@@ -386,6 +401,8 @@ const DefaultTable = ({
         addLabel: resolvedAddLabel,
         cardListProps,
         compactBreakpoint,
+        dashboardDrilldownKey,
+        dashboardShortcutKey,
         defaultColor,
         effectiveViewMode,
         filters,
@@ -424,6 +441,8 @@ const DefaultTable = ({
       resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      dashboardDrilldownKey,
+      dashboardShortcutKey,
       defaultColor,
       debugFallbackParameters,
       effectiveViewMode, viewMode,
@@ -465,6 +484,8 @@ const DefaultTable = ({
   // opening Adicionar on DefaultTable (categories). Sync only in the hook
   // when defaultTableConfigsSignature changes.
   useDefaultTableStoreSync({
+    dashboardDrilldown,
+    dashboardDrilldownKey,
     filters,
     onFilterChange,
     columns,
