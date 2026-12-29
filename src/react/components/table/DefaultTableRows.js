@@ -412,6 +412,7 @@ const DefaultTableRows = ({ storeName }) => {
             contentContainerStyle={styles.tableListContent}
             ListEmptyComponent={(
               <DefaultTableEmptyState
+                emptyComponent={configs.emptyComponent}
                 emptyStateLabel={emptyStateLabel}
                 isLoading={isLoading}
                 isTable
