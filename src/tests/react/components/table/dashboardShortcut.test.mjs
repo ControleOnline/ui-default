@@ -86,9 +86,16 @@ const translator = (rows = {}, language = 'pt-br') => ({
   t: (store, type, key) => rows[`${store}:${type}:${key}`] ?? formatMessage(key),
 });
 
-test('labels use the defaultTable translation, with pt-BR fallback on a miss', () => {
-  assert.equal(resolveDashboardLabel('button', 'dashboard', translator()), 'Painel');
-  assert.equal(resolveDashboardLabel('label', 'from_dashboard', translator()), 'Vindo do painel');
-  assert.equal(resolveDashboardLabel('button', 'dashboard', translator({'defaultTable:button:dashboard': 'Painel da seção'})), 'Painel da seção');
-  assert.equal(resolveDashboardLabel('button', 'dashboard', translator({}, 'en')), 'Dashboard');
+test('labels come only from the defaultTable translation rows (no literal fallback)', () => {
+  const rows = {
+    'defaultTable:button:dashboard': 'Painel',
+    'defaultTable:label:from_dashboard': 'Vindo do painel',
+    'defaultTable:label:remove_filter': 'Remover filtro',
+  };
+  assert.equal(resolveDashboardLabel('button', 'dashboard', translator(rows)), 'Painel');
+  assert.equal(resolveDashboardLabel('label', 'from_dashboard', translator(rows)), 'Vindo do painel');
+  assert.equal(resolveDashboardLabel('label', 'remove_filter', translator(rows)), 'Remover filtro');
+  // A missing row shows what the translator returns (its formatted key), never a hardcoded text.
+  assert.equal(resolveDashboardLabel('label', 'from_dashboard', translator()), 'From Dashboard');
+  assert.equal(resolveDashboardLabel('button', 'dashboard', null), '');
 });
