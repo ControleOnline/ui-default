@@ -17,6 +17,7 @@ import {
 import useDefaultTableTheme from './useDefaultTableTheme';
 import DefaultTableView from './DefaultTableView';
 import useDefaultTableCreateForm from './useDefaultTableCreateForm';
+import useDefaultTableDashboardConfigs from './useDefaultTableDashboardConfigs';
 import {
   assignGetterValue, publishStoreValue,
   useDefaultTableStoreSync,
@@ -35,6 +36,7 @@ const DefaultTable = ({
   compactBreakpoint = DEFAULT_COMPACT_BREAKPOINT,
   cardListProps = {},
   columns = [],
+  dashboard = null,
   presentationColumns = null,
   data = undefined,
   defaultColor = '',
@@ -104,26 +106,14 @@ const DefaultTable = ({
   const floatingAddIconColor = themeColors.defaultTable_buttonText;
   const currentCompanyId = peopleStore?.getters?.currentCompany?.id;
   const tablePreferenceScope = useMemo(
-    () =>
-      resolveDefaultTablePreferenceScope({
-        companyId: currentCompanyId,
-        preferenceKey: visibleColumnsPreferenceKey,
-        route,
-        storeName,
-      }),
+    () => resolveDefaultTablePreferenceScope({companyId: currentCompanyId, preferenceKey: visibleColumnsPreferenceKey, route, storeName}),
     [currentCompanyId, route?.key, route?.name, storeName, visibleColumnsPreferenceKey],
   );
   const storedViewMode = useMemo(
     () => resolveStoredTableViewModePreference(tablePreferenceScope, null),
     [initialViewMode, tablePreferenceScope],
   );
-  const resolvedActions = useMemo(
-    () => ({
-      ...(store?.actions || {}),
-      ...(actions || {}),
-    }),
-    [actions, store?.actions],
-  );
+  const resolvedActions = useMemo(() => ({...(store?.actions || {}), ...(actions || {})}), [actions, store?.actions]);
   const autoMode = data === undefined && normalizeText(storeName) !== '';
   const storeColumns = Array.isArray(store?.getters?.columns) ? store.getters.columns : [];
   const columnsForTable = storeColumns.length > 0 ? storeColumns : columns;
@@ -131,27 +121,22 @@ const DefaultTable = ({
   const requestParamsSeed = isObject(requestParams) ? requestParams : {};
   const resolvedTotalItems = totalItems ?? (!autoMode && paginationMode === 'pages' ? data.length : store?.getters?.totalItems);
   useEffect(() => {if ((!autoMode && paginationMode === 'pages') || totalItems !== undefined) publishStoreValue(store, 'setTotalItems', resolvedTotalItems, 'totalItems');}, [autoMode, paginationMode, totalItems, resolvedTotalItems, storeName, store?.actions?.setTotalItems]);
-  if (storeDeclaredConfigsRef.current === null) {
-    storeDeclaredConfigsRef.current = isObject(store?.getters?.configs)
-      ? store.getters.configs
-      : {};
-  }
+  if (storeDeclaredConfigsRef.current === null) storeDeclaredConfigsRef.current = isObject(store?.getters?.configs) ? store.getters.configs : {};
   const storeDeclaredConfigs = storeDeclaredConfigsRef.current || {};
   const currentConfigs = {
     ...storeDeclaredConfigs,
     ...(store?.getters?.configs || {}),
   };
   const storeSelectable = storeDeclaredConfigs.selectable === true;
+  // ui-default#99: "Painel" button + drill-down filters sent by a dashboard card.
+  const dashboardState = useDefaultTableDashboardConfigs(dashboard, storeDeclaredConfigs.dashboard, route);
   const isCompactView = width > 0 && width <= compactBreakpoint;
   // Mobile: no page buttons — infinite scroll only (desktop keeps pages mode when requested).
   const resolvedPaginationMode =
     width > 0 && width <= 768 && paginationMode === 'pages' ? 'infinite' : paginationMode;
   const addConfig = store?.getters?.add;
   const normalizedAddButtonPlacement = normalizeText(addButtonPlacement) || 'toolbar';
-  const resolvedAddLabel =
-    normalizeText(addLabel) ||
-    normalizeText(global.t?.t(storeName, 'button', 'add')) ||
-    'Adicionar';
+  const resolvedAddLabel = normalizeText(addLabel) || normalizeText(global.t?.t(storeName, 'button', 'add')) || 'Adicionar';
   if (storeColumns.length === 0 && Array.isArray(columns) && columns.length > 0) {
     assignGetterValue(store, 'columns', columns);
   }
@@ -159,13 +144,7 @@ const DefaultTable = ({
     assignGetterValue(store, 'items', data);
   }
 
-  const { requestSort, resolvedSort } = useDefaultTableSortState({
-    autoMode,
-    columnsForTable,
-    onSortChange,
-    sort,
-    tablePreferenceScope,
-  });
+  const { requestSort, resolvedSort } = useDefaultTableSortState({autoMode, columnsForTable, onSortChange, sort, tablePreferenceScope});
   const {
     buildRequestQuery,
     currentPage,
@@ -196,34 +175,16 @@ const DefaultTable = ({
     store,
     storeName,
   });
-  const sortedItems = useDefaultTableSortedData({
-    resolvedData,
-    resolvedSort,
-    storeName,
-    tableColumns: columnsForTable,
-  });
+  const sortedItems = useDefaultTableSortedData({resolvedData, resolvedSort, storeName, tableColumns: columnsForTable});
   const sortedData = useMemo(() => paginateData(sortedItems), [paginateData, sortedItems]);
   const {isCreateFormOpen, closeCreateForm, resolvedOnAdd, handleDefaultCreateSaved} =
     useDefaultTableCreateForm({onAdd, onSaved, resolvedActions, handleRefresh});
-  const hasAddAction =
-    add !== false && (addConfig === true || add === true) &&
-    typeof resolvedOnAdd === 'function';
-  const shouldRenderFloatingAddButton =
-    hasAddAction &&
-    (normalizedAddButtonPlacement === 'floating' || showToolbar === false);
-  const shouldRenderBottomAddButton =
-    hasAddAction &&
-    showToolbar !== false &&
-    normalizedAddButtonPlacement === 'bottom';
+  const hasAddAction = add !== false && (addConfig === true || add === true) && typeof resolvedOnAdd === 'function';
+  const shouldRenderFloatingAddButton = hasAddAction && (normalizedAddButtonPlacement === 'floating' || showToolbar === false);
+  const shouldRenderBottomAddButton = hasAddAction && showToolbar !== false && normalizedAddButtonPlacement === 'bottom';
   const debugFallbackParameters = useMemo(() => {
-    if (autoMode) {
-      return buildRequestQuery(currentPage || 1, false);
-    }
-    return {
-      filters: storeFilters,
-      requestParams: requestParamsSeed,
-      sort: resolvedSort || null,
-    };
+    if (autoMode) return buildRequestQuery(currentPage || 1, false);
+    return {filters: storeFilters, requestParams: requestParamsSeed, sort: resolvedSort || null};
   }, [autoMode, buildRequestQuery, currentPage, requestParamsSeed, resolvedSort, storeFilters]);
   const previousCompactRef = useRef(isCompactView);
   const enteringCompact = isCompactView && !previousCompactRef.current;
@@ -248,6 +209,7 @@ const DefaultTable = ({
       addLabel: resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      ...dashboardState.configs,
       debugFallbackParameters,
       defaultColor,
       effectiveViewMode, viewMode,
@@ -319,6 +281,7 @@ const DefaultTable = ({
       resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      dashboardState,
       debugFallbackParameters,
       defaultColor,
       effectiveViewMode, viewMode,
@@ -386,6 +349,7 @@ const DefaultTable = ({
         addLabel: resolvedAddLabel,
         cardListProps,
         compactBreakpoint,
+        dashboardKey: dashboardState.key,
         defaultColor,
         effectiveViewMode,
         filters,
@@ -424,6 +388,7 @@ const DefaultTable = ({
       resolvedAddLabel,
       cardListProps,
       compactBreakpoint,
+      dashboardState,
       defaultColor,
       debugFallbackParameters,
       effectiveViewMode, viewMode,
@@ -465,6 +430,7 @@ const DefaultTable = ({
   // opening Adicionar on DefaultTable (categories). Sync only in the hook
   // when defaultTableConfigsSignature changes.
   useDefaultTableStoreSync({
+    dashboardDrilldown: dashboardState.configs.dashboardDrilldown, dashboardDrilldownKey: dashboardState.drilldownKey,
     filters,
     onFilterChange,
     columns,
