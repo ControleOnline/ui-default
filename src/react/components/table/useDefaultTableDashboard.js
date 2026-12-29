@@ -36,6 +36,8 @@ export default function useDefaultTableDashboard(configs = {}, filters = {}) {
     open: () => navigation?.navigate?.(shortcut.route, shortcut.params),
     drilldownKeys,
     drilldownLabel: resolveDashboardLabel('label', 'from_dashboard'),
+    // Screen reader text of the chip: "<remove_filter> <from_dashboard>".
+    removeLabel: `${resolveDashboardLabel('label', 'remove_filter')} ${resolveDashboardLabel('label', 'from_dashboard')}`.trim(),
     withoutDrilldown: () => removeDrilldownFilters(filters, drilldown),
   };
 }
