@@ -116,6 +116,14 @@ toolbarAddButton: {
     width: 36,
     paddingHorizontal: 0,
   },
+toolbarDashboardButton: {
+    gap: 6,
+    paddingHorizontal: 12,
+  },
+toolbarDashboardText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
 floatingAddButton: {
     position: 'absolute',
     right: 16,

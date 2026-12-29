@@ -6,6 +6,7 @@ import {
   sanitizeTableFiltersPreference,
   sanitizeVisibleColumnsPreference,
 } from '../../utils/tableVisibleColumnsPreferences';
+import {mergeDrilldownFilters} from './dashboardShortcut';
 
 export const publishStoreValue = (store, actionName, value, getterName) => {
   if (typeof store?.actions?.[actionName] === 'function') {
@@ -46,6 +47,8 @@ export const areTableFiltersEqual = (a, b) => {
 export function useDefaultTableStoreSync({
   columns,
   columnsForTable,
+  dashboardDrilldown = null,
+  dashboardDrilldownKey = '',
   data,
   defaultTableConfigs,
   defaultTableConfigsSignature,
@@ -137,17 +140,21 @@ export function useDefaultTableStoreSync({
       tablePreferenceScope?.storeKey || '',
       tablePreferenceScope?.routeKey || '',
       columnsForTable.map(c => c?.key || c?.name || '').join('|'),
+      dashboardDrilldownKey || '',
     ].join('::');
 
     if (lastHydratedFiltersKeyRef.current === scopeKey) return;
     lastHydratedFiltersKeyRef.current = scopeKey;
     const storedFilters = resolveStoredTableFiltersPreference(tablePreferenceScope);
     const controlled = typeof onFilterChangeRef.current === 'function';
-    if (!storedFilters && !controlled) return;
-    const nextFilters = sanitizeTableFiltersPreference({
+    if (!storedFilters && !controlled && !dashboardDrilldown) return;
+    // ui-default#99: a dashboard drill-down applies its filters on top of the saved
+    // ones. They skip column sanitizing (cards may filter by non-column fields) and
+    // hydration does not save them; the "Vindo do painel" chip removes them.
+    const nextFilters = mergeDrilldownFilters(sanitizeTableFiltersPreference({
       columns: columnsForTable,
-      filters: storedFilters || controlledFiltersRef.current || {},
-    });
+      filters: storedFilters || controlledFiltersRef.current || storeFiltersRef.current || {},
+    }), dashboardDrilldown);
     if (!areTableFiltersEqual(storeFiltersRef.current, nextFilters)) {
       publishStoreValue(storeRef.current, 'setFilters', nextFilters, 'filters');
     }
@@ -156,7 +163,7 @@ export function useDefaultTableStoreSync({
     if (controlled && !areTableFiltersEqual(controlledFiltersRef.current, nextFilters)) {
       onFilterChangeRef.current(nextFilters);
     }
-  }, [columnsForTable, storeName, tablePreferenceScope]);
+  }, [columnsForTable, storeName, tablePreferenceScope, dashboardDrilldownKey]);
 
   useEffect(() => {
     if (typeof onFilterChangeRef.current !== 'function') return;
