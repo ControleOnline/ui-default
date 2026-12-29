@@ -14,6 +14,17 @@ const isPlainObject = value =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => (value === null || value === undefined ? '' : String(value).trim());
 
+// On web the param arrives from the URL query as JSON text
+// (?dashboardFilters={"status":"open"}); native navigation passes the object.
+const parseDrilldownParam = value => {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value);
+  } catch (error) {
+    return null;
+  }
+};
+
 const normalizeDashboardConfig = value => {
   if (typeof value === 'string') return {dashboard: value};
   if (value === true) return {};
@@ -58,7 +69,7 @@ export const canShowDashboardShortcut = (shortcut, {menus, routeNames} = {}) => 
 
 // Filters a dashboard card sent through route params, or null.
 export const readDashboardDrilldown = routeParams => {
-  const filters = routeParams?.[DASHBOARD_FILTERS_PARAM];
+  const filters = parseDrilldownParam(routeParams?.[DASHBOARD_FILTERS_PARAM]);
   if (!isPlainObject(filters)) return null;
   const clean = Object.fromEntries(
     Object.entries(filters).filter(([key, value]) => text(key) && value !== null && value !== undefined && value !== ''),
