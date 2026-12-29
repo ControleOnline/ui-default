@@ -18,6 +18,7 @@ import {
 } from '../../utils/tableVisibleColumnsPreferences';
 import { shouldIncludeColumn } from './DefaultTable.utils';
 import useDefaultTableTheme from './useDefaultTableTheme';
+import useDefaultTableDashboard from './useDefaultTableDashboard';
 
 const DefaultTableControls = ({ storeName }) => {
   const store = useStore(storeName);
@@ -39,6 +40,7 @@ const DefaultTableControls = ({ storeName }) => {
       column?.filter !== false &&
       column?.filters !== false,
   );
+  const dashboard = useDefaultTableDashboard(configs, filters);
   const activeFilterCount = Object.values(filters).filter(value => normalizeText(value) !== '').length;
   const addConfig = store?.getters?.add;
   const addButtonPlacement = normalizeText(configs.addButtonPlacement) || 'toolbar';
@@ -164,6 +166,19 @@ const DefaultTableControls = ({ storeName }) => {
           />
         )}
       </DefaultModalButton>
+      {dashboard.visible ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={dashboard.label}
+          testID="default-table-dashboard-button"
+          style={[...buttonStyle, styles.toolbarDashboardButton]}
+          activeOpacity={0.82}
+          onPress={dashboard.open}
+        >
+          <Icon name="bar-chart-2" size={14} color={iconColor} />
+          <Text style={[styles.toolbarDashboardText, { color: textColor }]}>{dashboard.label}</Text>
+        </TouchableOpacity>
+      ) : null}
       {shouldRenderAddButton ? (
         <TouchableOpacity
           style={[

@@ -12,6 +12,7 @@ jest.mock('react-native', () => {
     StyleSheet: {create: value => value}, Platform: {select: value => value.web}};
 });
 jest.mock('react-native-vector-icons/Feather', () => () => null);
+jest.mock('@react-navigation/native', () => ({NavigationContext: require('react').createContext(null)}));
 jest.mock('@controleonline/ui-common/src/react/utils/storeColumns', () => ({formatStoreColumnLabel: ({fallbackLabel}) => fallbackLabel}));
 jest.mock('../../../../react/components/table/DefaultFiltersModal', () => () => null);
 jest.mock('../../../../react/components/table/DefaultColumnMenu', () => () => null);

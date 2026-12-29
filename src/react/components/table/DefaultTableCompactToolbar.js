@@ -14,6 +14,7 @@ import DefaultToolbarAction from './DefaultToolbarAction';
 import useDefaultTableTheme from './useDefaultTableTheme';
 import {getCompactColumnLabel, getCompactFilterLabel, getCompactSortLabel, isActiveTableFilter, resolveCompactMenuActions} from './DefaultTableCompact.helpers';
 import s from './DefaultTableCompact.styles';
+import useDefaultTableDashboard from './useDefaultTableDashboard';
 
 export default function DefaultTableCompactToolbar({storeName, actions = [], showControls = true}) {
   const store = useStore(storeName);
@@ -38,7 +39,9 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
   const searchKey = configs.searchKey || 'search';
   const [draft, setDraft] = useState(String(filters[searchKey] || ''));
   useEffect(() => setDraft(String(filters[searchKey] || '')), [filters[searchKey]]);
-  const entries = Object.entries(filters).filter(([, value]) => isActiveTableFilter(value));
+  const dashboard = useDefaultTableDashboard(configs, filters);
+  // Drill-down filters show once, inside the "Vindo do painel" chip.
+  const entries = Object.entries(filters).filter(([key, value]) => isActiveTableFilter(value) && !dashboard.drilldownKeys.includes(key));
   const text = textColors.primary;
   const muted = textColors.secondary;
   const apply = next => {
@@ -81,10 +84,14 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
           {!collapsed ? <View style={s.mode}>{button('Tabela', 'list', () => setMode('table'), mode === 'table')}{button('Cards', 'grid', () => setMode('cards'), mode === 'cards')}</View> : null}
           {!collapsed ? columnButton() : null}
           {button('Mais opções', 'more-horizontal', () => setModal('more'))}
+          {dashboard.visible ? button(dashboard.label, 'bar-chart-2', dashboard.open) : null}
           {canAdd ? addButton() : null}
         </> : null}
       </View>
-      {entries.length ? <View style={s.chips}>{entries.map(([key, value]) => {
+      {entries.length || dashboard.drilldownKeys.length ? <View style={s.chips}>{dashboard.drilldownKeys.length ? <TouchableOpacity accessibilityRole="button" testID="default-table-dashboard-chip"
+        accessibilityLabel={`Remover filtro ${dashboard.drilldownLabel}`} onPress={() => apply(dashboard.withoutDrilldown())} style={[s.chip, {borderColor: chipColors.borderColor, backgroundColor: chipColors.backgroundColor}]}>
+        <Icon name="bar-chart-2" size={12} color={chipColors.iconColor} /><Text numberOfLines={1} style={[s.small, {color: chipColors.textColor, flexShrink: 1}]}>{dashboard.drilldownLabel}</Text><Icon name="x" size={12} color={chipColors.iconColor} />
+      </TouchableOpacity> : null}{entries.map(([key, value]) => {
         const column = columns.find(item => getColumnKey(item) === key);
         const options = column ? configs.getOptionsForColumn?.(column) || column.options || [] : [];
         const valueLabel = Array.isArray(options) ? (Array.isArray(value) ? value : [value]).map(item => options.find(option => String(option.value ?? option.key) === String(item))?.label || getCompactFilterLabel(item)).join(', ') : getCompactFilterLabel(value);

@@ -12,6 +12,7 @@ import {
 import DefaultToolbarAction from './DefaultToolbarAction';
 import styles from './DefaultTable.styles';
 import useDefaultTableTheme from './useDefaultTableTheme';
+import DefaultTableDashboardChip from './DefaultTableDashboardChip';
 import { formatDefaultTableItemsCount } from './defaultTableLabels';
 
 const translateConfigKey = key => {
@@ -174,6 +175,7 @@ const DefaultTableToolbar = ({
         },
       ]}
     >
+      <DefaultTableDashboardChip storeName={storeName} />
       {shouldRenderCompactToolbarTotalItems ? (
         <View style={styles.toolbarCompactLead}>
           <View style={[styles.toolbarCountPill, { backgroundColor: toolbarCountBackgroundColor }]}>
