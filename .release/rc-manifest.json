@@ -1,15 +1,28 @@
 {
-  "version": "1.0.304",
+  "version": "1.0.310",
   "rc": 1,
-  "branch": "rc/1.0.304-rc.1",
-  "baseMaster": "20866e82cc272cf5dc714d672e1fb215d631d47b",
-  "baseTag": "v1.0.303",
+  "branch": "rc/1.0.310-rc.1",
+  "baseMaster": "c0abeb662fd4034f739f667e60142a3eec32c274",
+  "baseTag": "v1.0.304",
   "tasks": [
-    92
+    99
   ],
   "taskRepository": "ControleOnline/ui-default",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-default": "55d78d8db6febc563c33a2a504a4843dbeb455e7"
-  }
+    "ControleOnline/ui-default": "f68f067e1a8782d2166d3f3d0823b11fbe237f3f"
+  },
+  "sources": {
+    "99": {
+      "branch": "task-99",
+      "commits": [
+        "fcb2d9c",
+        "ed90be3",
+        "1bb8107",
+        "f68f067"
+      ],
+      "note": "cherry-pick -x of task commits only; dev-merge 8b4e768 excluded; package.json conflict resolved to the RC version"
+    }
+  },
+  "versionNote": "1.0.305-1.0.309 were published from dev with other tasks (#103, ui-common#310); RC tree differs, so it ships as 1.0.310"
 }
