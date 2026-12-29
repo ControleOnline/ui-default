@@ -96,19 +96,8 @@ export const removeDrilldownFilters = (filters, drilldown) => {
   return next;
 };
 
-// pt-BR fallbacks: global.t.t() returns the key formatted as a label on a miss
-// ("Dashboard", "From Dashboard"), so `|| 'Painel'` would never be reached.
-export const DASHBOARD_LABEL_FALLBACKS = Object.freeze({
-  dashboard: 'Painel',
-  from_dashboard: 'Vindo do painel',
-});
-
-const compactKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-export const resolveDashboardLabel = (type, key, translator = global.t) => {
-  const value = typeof translator?.t === 'function' ? translator.t('defaultTable', type, key) : '';
-  if (text(value) && compactKey(value) !== compactKey(key)) return text(value);
-  const language = String(translator?.language || 'pt-br').toLowerCase();
-  if (!language.startsWith('pt') && text(value)) return text(value);
-  return DASHBOARD_LABEL_FALLBACKS[key] || text(value);
-};
+// UI texts come only from translation rows (store `defaultTable`):
+// button/dashboard, label/from_dashboard and label/remove_filter, seeded by the
+// api-platform-integration migrations. No literal UI text lives in the code.
+export const resolveDashboardLabel = (type, key, translator = global.t) =>
+  typeof translator?.t === 'function' ? text(translator.t('defaultTable', type, key)) : '';
