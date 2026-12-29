@@ -12,8 +12,9 @@ import DefaultColumnMenu from './DefaultColumnMenu';
 import DefaultDebug from './DefaultDebug';
 import DefaultToolbarAction from './DefaultToolbarAction';
 import useDefaultTableTheme from './useDefaultTableTheme';
-import {getCompactColumnLabel, getCompactFilterLabel, isActiveTableFilter} from './DefaultTableCompact.helpers';
+import {getCompactColumnLabel, getCompactFilterLabel, getCompactSortLabel, isActiveTableFilter, resolveCompactMenuActions} from './DefaultTableCompact.helpers';
 import s from './DefaultTableCompact.styles';
+import useDefaultTableDashboard from './useDefaultTableDashboard';
 
 export default function DefaultTableCompactToolbar({storeName, actions = [], showControls = true}) {
   const store = useStore(storeName);
@@ -38,7 +39,9 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
   const searchKey = configs.searchKey || 'search';
   const [draft, setDraft] = useState(String(filters[searchKey] || ''));
   useEffect(() => setDraft(String(filters[searchKey] || '')), [filters[searchKey]]);
-  const entries = Object.entries(filters).filter(([, value]) => isActiveTableFilter(value));
+  const dashboard = useDefaultTableDashboard(configs, filters);
+  // Drill-down filters show once, inside the "Vindo do painel" chip.
+  const entries = Object.entries(filters).filter(([key, value]) => isActiveTableFilter(value) && !dashboard.drilldownKeys.includes(key));
   const text = textColors.primary;
   const muted = textColors.secondary;
   const apply = next => {
@@ -65,6 +68,7 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
   const columnButton = () => button('Colunas', 'columns', () => setModal('columns'));
   const addButton = () => button(buttonLabel, 'plus', configs.onAdd, false, true);
   const sortColumn = columns.find(column => getSortField(column) === configs.resolvedSort?.field);
+  const menuActions = resolveCompactMenuActions(actions, {addLabel: configs.addLabel, importLabel: global.t?.t?.('defaultTable', 'button', 'import') || 'Importar', hasToolbarAdd: Boolean(canAdd)});
   const labelFor = column => getCompactColumnLabel(column, formatStoreColumnLabel({columns, fieldName: getColumnKey(column), fallbackLabel: column?.label || getColumnKey(column), storeName}));
   return (
     <View style={[s.toolbar, {backgroundColor: toolbarColors.backgroundColor, borderBottomColor: toolbarColors.borderColor}]}>
@@ -80,10 +84,14 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
           {!collapsed ? <View style={s.mode}>{button('Tabela', 'list', () => setMode('table'), mode === 'table')}{button('Cards', 'grid', () => setMode('cards'), mode === 'cards')}</View> : null}
           {!collapsed ? columnButton() : null}
           {button('Mais opções', 'more-horizontal', () => setModal('more'))}
+          {dashboard.visible ? button(dashboard.label, 'bar-chart-2', dashboard.open) : null}
           {canAdd ? addButton() : null}
         </> : null}
       </View>
-      {entries.length ? <View style={s.chips}>{entries.map(([key, value]) => {
+      {entries.length || dashboard.drilldownKeys.length ? <View style={s.chips}>{dashboard.drilldownKeys.length ? <TouchableOpacity accessibilityRole="button" testID="default-table-dashboard-chip"
+        accessibilityLabel={`Remover filtro ${dashboard.drilldownLabel}`} onPress={() => apply(dashboard.withoutDrilldown())} style={[s.chip, {borderColor: chipColors.borderColor, backgroundColor: chipColors.backgroundColor}]}>
+        <Icon name="bar-chart-2" size={12} color={chipColors.iconColor} /><Text numberOfLines={1} style={[s.small, {color: chipColors.textColor, flexShrink: 1}]}>{dashboard.drilldownLabel}</Text><Icon name="x" size={12} color={chipColors.iconColor} />
+      </TouchableOpacity> : null}{entries.map(([key, value]) => {
         const column = columns.find(item => getColumnKey(item) === key);
         const options = column ? configs.getOptionsForColumn?.(column) || column.options || [] : [];
         const valueLabel = Array.isArray(options) ? (Array.isArray(value) ? value : [value]).map(item => options.find(option => String(option.value ?? option.key) === String(item))?.label || getCompactFilterLabel(item)).join(', ') : getCompactFilterLabel(value);
@@ -101,16 +109,16 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
           accessibilityLabel={`Ordenar por ${labelFor(column)}`} style={[s.option, {borderBottomWidth: 1, borderBottomColor: c.defaultFilter_tableRowBorder}]}
           onPress={() => {configs.requestSort?.(column); setModal('');}}>
           <Text style={{color: text, fontSize: 14}}>{labelFor(column)}</Text><Text style={{color: muted}}>{getSortField(column) === configs.resolvedSort?.field ? configs.resolvedSort.direction === 'asc' ? '↑' : '↓' : '↕'}</Text>
-        </TouchableOpacity>) : <View style={{gap: 8}}>{showControls ? <DefaultToolbarAction action={{label: `Ordenar: ${sortColumn ? labelFor(sortColumn) : 'Ordenar'} ${configs.resolvedSort?.direction === 'asc' ? '↑' : '↓'}`, accessibilityLabel: 'Escolher ordenação', icon: 'arrow-down', onPress: () => setModal('sort'), color: secondaryButton.textColor,
-          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} /> : null}{collapsed ? ['filters', 'table', 'cards'].map(key => <DefaultToolbarAction key={key} action={{
+        </TouchableOpacity>) : <View style={{gap: 8}}>{showControls ? <DefaultToolbarAction action={{label: getCompactSortLabel(sortColumn ? labelFor(sortColumn) : '', configs.resolvedSort?.direction), accessibilityLabel: 'Escolher ordenação', icon: 'arrow-down', onPress: () => setModal('sort'), color: secondaryButton.textColor,
+          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} /> : null}{collapsed ? ['filters', 'table', 'cards'].map(key => <DefaultToolbarAction key={key} action={{
             label: key === 'filters' ? 'Filtros' : key === 'table' ? 'Tabela' : 'Cards', icon: key === 'filters' ? 'sliders' : key === 'table' ? 'list' : 'grid', color: key === mode ? pressedButton.iconColor : secondaryButton.iconColor,
             onPress: () => {if (key === 'filters') setModal('filters'); else {setMode(key); setModal('');}},
-            style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: key === mode ? pressedButton.backgroundColor : secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} />) : null}
+            style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: key === mode ? pressedButton.backgroundColor : secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} />) : null}
           {collapsed ? <DefaultToolbarAction action={{label: 'Colunas visíveis', icon: 'columns', onPress: () => setModal('columns'), color: secondaryButton.textColor,
-          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14}}} /> : null}
-          {actions.filter(action => !action.hidden).map(action => <DefaultToolbarAction key={action.key || action.icon}
-            action={{...action, label: action.label || action.accessibilityLabel, color: secondaryButton.textColor,
-              style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: {fontSize: 14, fontWeight: '400'},
+          style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel}} /> : null}
+          {menuActions.map(action => <DefaultToolbarAction key={action.key || action.icon}
+            action={{...action, color: secondaryButton.textColor,
+              style: {width: '100%', minHeight: 48, justifyContent: 'flex-start', paddingHorizontal: 12, borderWidth: 0, backgroundColor: secondaryButton.backgroundColor}, labelStyle: s.menuLabel,
               onPress: () => {setModal(''); action.onPress?.();}}} />)}
           <DefaultDebug storeName={storeName} />
         </View>}

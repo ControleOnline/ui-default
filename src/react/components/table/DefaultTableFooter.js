@@ -13,6 +13,7 @@ import {
 import styles from './DefaultTable.styles';
 import useDefaultTableTheme from './useDefaultTableTheme';
 import DefaultTablePaginationBar from './DefaultTablePaginationBar';
+import { formatDefaultTableItemsCount } from './defaultTableLabels';
 
 const DefaultTableFooter = ({ storeName }) => {
   const store = useStore(storeName);
@@ -46,7 +47,7 @@ const DefaultTableFooter = ({ storeName }) => {
     !shouldRenderFooterTotalItems;
   const resolvedTotalItemsText =
     shouldRenderTotalItems
-      ? `${totalItemsNumber} ${global.t?.t(storeName, 'label', 'items')}`
+      ? formatDefaultTableItemsCount(storeName, totalItemsNumber)
       : '';
   const configuredSummary = configs.summary;
   const resolvedSummary = configuredSummary !== undefined
