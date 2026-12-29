@@ -175,34 +175,16 @@ const DefaultTable = ({
     store,
     storeName,
   });
-  const sortedItems = useDefaultTableSortedData({
-    resolvedData,
-    resolvedSort,
-    storeName,
-    tableColumns: columnsForTable,
-  });
+  const sortedItems = useDefaultTableSortedData({resolvedData, resolvedSort, storeName, tableColumns: columnsForTable});
   const sortedData = useMemo(() => paginateData(sortedItems), [paginateData, sortedItems]);
   const {isCreateFormOpen, closeCreateForm, resolvedOnAdd, handleDefaultCreateSaved} =
     useDefaultTableCreateForm({onAdd, onSaved, resolvedActions, handleRefresh});
-  const hasAddAction =
-    add !== false && (addConfig === true || add === true) &&
-    typeof resolvedOnAdd === 'function';
-  const shouldRenderFloatingAddButton =
-    hasAddAction &&
-    (normalizedAddButtonPlacement === 'floating' || showToolbar === false);
-  const shouldRenderBottomAddButton =
-    hasAddAction &&
-    showToolbar !== false &&
-    normalizedAddButtonPlacement === 'bottom';
+  const hasAddAction = add !== false && (addConfig === true || add === true) && typeof resolvedOnAdd === 'function';
+  const shouldRenderFloatingAddButton = hasAddAction && (normalizedAddButtonPlacement === 'floating' || showToolbar === false);
+  const shouldRenderBottomAddButton = hasAddAction && showToolbar !== false && normalizedAddButtonPlacement === 'bottom';
   const debugFallbackParameters = useMemo(() => {
-    if (autoMode) {
-      return buildRequestQuery(currentPage || 1, false);
-    }
-    return {
-      filters: storeFilters,
-      requestParams: requestParamsSeed,
-      sort: resolvedSort || null,
-    };
+    if (autoMode) return buildRequestQuery(currentPage || 1, false);
+    return {filters: storeFilters, requestParams: requestParamsSeed, sort: resolvedSort || null};
   }, [autoMode, buildRequestQuery, currentPage, requestParamsSeed, resolvedSort, storeFilters]);
   const previousCompactRef = useRef(isCompactView);
   const enteringCompact = isCompactView && !previousCompactRef.current;
