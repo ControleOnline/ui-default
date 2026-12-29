@@ -62,6 +62,10 @@ test('drill-down filters come from the dashboardFilters route param', () => {
   assert.equal(readDashboardDrilldown({dashboardFilters: 'x'}), null);
   assert.equal(readDashboardDrilldown({dashboardFilters: {}}), null);
   assert.deepEqual(readDashboardDrilldown({dashboardFilters: {status: 'open', app: '', x: null}}), {status: 'open'});
+  // Web URL query: JSON text.
+  assert.deepEqual(readDashboardDrilldown({dashboardFilters: '{"status":"open","app":""}'}), {status: 'open'});
+  assert.equal(readDashboardDrilldown({dashboardFilters: '["open"]'}), null);
+  assert.equal(readDashboardDrilldown({dashboardFilters: '{broken'}), null);
 });
 
 test('drill-down overrides saved filters and the chip removes only its keys', () => {
