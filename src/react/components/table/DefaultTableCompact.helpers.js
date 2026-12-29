@@ -1,3 +1,5 @@
+import {getCompactPeriodLabel} from './compactPeriodLabel';
+
 export const isActiveTableFilter = value => {
   if (value === null || value === undefined || value === '') return false;
   if (Array.isArray(value)) return value.length > 0;
@@ -12,7 +14,7 @@ export const isActiveTableFilter = value => {
 export const getCompactFilterLabel = value => {
   if (Array.isArray(value)) return value.map(getCompactFilterLabel).join(', ');
   if (value && typeof value === 'object') {
-    if (value.shortcut) return ({today: 'Hoje', yesterday: 'Ontem', all: 'Todos', custom: 'Personalizado'})[value.shortcut] || value.shortcut;
+    if (value.shortcut) return getCompactPeriodLabel(value);
     return String(value.label || value.value || 'Selecionado');
   }
   return String(value ?? '');

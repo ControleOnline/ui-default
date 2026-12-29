@@ -1,11 +1,13 @@
 {
   "name": "@controleonline/ui-default",
-  "version": "1.0.304",
+  "version": "1.0.308",
   "author": "ControleOnline",
   "description": "ControleOnline Default Quasar UI Component",
   "license": "MIT",
   "main": "src/react/index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "node --test src/tests/react/components/table/compactPeriodLabel.test.mjs"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/ControleOnline/ui-default"

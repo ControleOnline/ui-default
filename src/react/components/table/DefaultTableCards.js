@@ -225,6 +225,7 @@ const DefaultTableCards = ({ storeName }) => {
       ]}
       ListEmptyComponent={(
         <DefaultTableEmptyState
+          emptyComponent={configs.emptyComponent}
           emptyStateLabel={emptyStateLabel}
           isLoading={isLoading}
           isTable={false}

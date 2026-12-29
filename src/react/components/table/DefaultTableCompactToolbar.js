@@ -52,7 +52,7 @@ export default function DefaultTableCompactToolbar({storeName, actions = [], sho
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected}} onPress={onPress}
       style={[s.button, {backgroundColor: primary ? primaryButton.backgroundColor : selected ? pressedButton.backgroundColor : secondaryButton.backgroundColor, borderColor: primary ? primaryButton.borderColor : selected ? pressedButton.borderColor : secondaryButton.borderColor}, !mobile && icon === 'sliders' ? {marginLeft: 'auto'} : null]}>
       <Icon name={icon} size={16} color={primary ? primaryButton.iconColor : selected ? pressedButton.iconColor : secondaryButton.iconColor} />
-      {label && (!collapsed || width >= 360 && (label === 'Filtros' || primary)) ? <Text style={[s.label, {color: primary ? primaryButton.textColor : selected ? pressedButton.textColor : secondaryButton.textColor}]}>{primary && collapsed ? 'Novo' : label}</Text> : null}
+      {label && (!collapsed || width >= 360 && (label === 'Filtros' || primary)) ? <Text style={[s.label, {color: primary ? primaryButton.textColor : selected ? pressedButton.textColor : secondaryButton.textColor}]}>{primary && collapsed ? configs.addShortLabel || 'Novo' : label}</Text> : null}
     </TouchableOpacity>
   );
   const mode = configs.effectiveViewMode || 'table';
