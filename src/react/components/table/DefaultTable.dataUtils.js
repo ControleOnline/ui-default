@@ -178,7 +178,8 @@ export const resolveDateRangeQuery = value => {
   const customRange = value.customRange || { from: '', to: '' };
   const dateRange = getDateRange(shortcut, customRange, {
     relativeMode: 'rolling',
-    useCurrentMoment: true,
+    // Up to the end of the day: a list left open must still include what arrives later.
+    useCurrentMoment: false,
   });
 
   return {
